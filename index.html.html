@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國中國文｜詞性小精靈互動教學樂園</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 圓潤親切的思源黑體與丸體風格字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFFDF7',
+            creamSoft: '#FFF7E8',
+            apricot: '#FF8A5B',
+            apricotLight: '#FFE5D9',
+            mint: '#4ECDC4',
+            mintLight: '#DDF7F5',
+            sunflower: '#FFD166',
+            sunflowerLight: '#FFF4D6',
+            violetSoft: '#A78BFA',
+            violetLight: '#EDE9FE',
+            skySoft: '#60A5FA',
+            skyLight: '#DBEAFE',
+            roseSoft: '#F472B6',
+            roseLight: '#FCE7F3',
+            cocoa: '#3D352E',
+            cocoaLight: '#6E6259'
+          },
+          fontFamily: {
+            round: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 暖奶油米白手繪手帳風背景 */
+    body {
+      background-color: #FFFDF7;
+      color: #3D352E;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-image: 
+        radial-gradient(#FFD166 1.2px, transparent 1.2px),
+        radial-gradient(#4ECDC4 1.2px, #FFFDF7 1.2px);
+      background-size: 44px 44px;
+      background-position: 0 0, 22px 22px;
+      background-attachment: fixed;
+    }
+
+    /* 柔和圓潤白底卡片 */
+    .cozy-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #F3EAE0;
+      box-shadow: 0 10px 25px -5px rgba(61, 53, 46, 0.07), 0 4px 10px -2px rgba(255, 138, 91, 0.06);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cozy-card-hover:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #FF8A5B;
+      box-shadow: 0 16px 32px -6px rgba(255, 138, 91, 0.18);
+    }
+
+    /* 可愛漂浮微動態 */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: gentleFloat 3.6s ease-in-out infinite;
+    }
+
+    /* 彈跳進場動畫 */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-pop-in {
+      animation: popIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 詞語解剖方塊動態 */
+    .word-chip {
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .word-chip:hover {
+      transform: translateY(-3px) scale(1.05);
+    }
+    .word-chip.active {
+      transform: translateY(-4px) scale(1.08);
+      box-shadow: 0 8px 18px -3px rgba(61, 53, 46, 0.22);
+      outline: 3px solid #3D352E;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF7E8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FFD166;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF8A5B;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sunflower selection:text-cocoa">
+
+  <!-- 撒花慶祝 Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- ==================== 頂部溫馨導覽列 ==================== -->
+  <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b-2 border-[#F3EAE0] shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- 品牌標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-apricot to-sunflower flex items-center justify-center text-white font-round font-black text-xl shadow-md animate-float">
+          詞
+        </div>
+        <div>
+          <h1 class="font-round font-black text-lg sm:text-xl text-cocoa tracking-wide flex items-center gap-2">
+            <span>國中國文｜詞性小精靈樂園</span>
+            <span class="hidden sm:inline-block text-xs px-2.5 py-0.5 rounded-full bg-mintLight text-teal-700 font-bold">互動教學版</span>
+          </h1>
+          <p class="text-xs text-cocoaLight">讓 11 位擬人化文法精靈陪你輕鬆秒懂「實詞」與「虛詞」！</p>
+        </div>
+      </div>
+
+      <!-- 三大核心互動分頁切換器 -->
+      <nav class="flex items-center bg-creamSoft p-1.5 rounded-2xl border border-[#F0E4D4] shadow-inner w-full md:w-auto justify-center">
+        <button onclick="switchTab('encyclopedia')" id="tab-encyclopedia" class="nav-tab flex-1 md:flex-initial px-4 py-2 rounded-xl font-round font-bold text-sm transition-all flex items-center justify-center gap-1.5 bg-apricot text-white shadow">
+          <span>🧚</span>
+          <span>詞性圖鑑</span>
+        </button>
+        <button onclick="switchTab('analyzer')" id="tab-analyzer" class="nav-tab flex-1 md:flex-initial px-4 py-2 rounded-xl font-round font-bold text-sm transition-all flex items-center justify-center gap-1.5 text-cocoaLight hover:text-cocoa">
+          <span>🔍</span>
+          <span>句子解剖室</span>
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab flex-1 md:flex-initial px-4 py-2 rounded-xl font-round font-bold text-sm transition-all flex items-center justify-center gap-1.5 text-cocoaLight hover:text-cocoa">
+          <span>🏆</span>
+          <span>小試身手</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區 ==================== -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- =========================================================
+         模組一：詞性角色圖鑑（實詞 vs 虛詞）
+         ========================================================= -->
+    <section id="section-encyclopedia" class="animate-pop-in">
+      <!-- 頂部引導與實虛詞概念橫幅 -->
+      <div class="cozy-card rounded-3xl p-5 sm:p-7 mb-7 bg-gradient-to-r from-creamSoft via-white to-mintLight/40">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sunflowerLight text-amber-800 text-xs font-bold mb-2">
+              <span>✨ 國中基礎文法總覽</span>
+            </div>
+            <h2 class="font-round font-black text-2xl sm:text-3xl text-cocoa mb-2">
+              歡迎來到「詞性小精靈村」！
+            </h2>
+            <p class="text-sm sm:text-base text-cocoaLight leading-relaxed">
+              中文的詞語就像一個大家庭，分成能獨當一面的<strong class="text-apricot font-bold">「實詞家族（6位）」</strong>，以及負責串接與潤飾語氣的<strong class="text-teal-600 font-bold">「虛詞家族（5位）」</strong>。點擊下方任一張小精靈卡片，查看牠的秘密檔案與會考必考秘訣吧！
+            </p>
+          </div>
+
+          <!-- 分類篩選膠囊按鈕 -->
+          <div class="flex flex-wrap gap-2 bg-cream p-2 rounded-2xl border border-[#EFE4D6] self-start lg:self-center">
+            <button onclick="filterCharacters('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-xl font-round font-bold text-sm bg-cocoa text-white shadow-sm transition">
+              全部精靈 (11)
+            </button>
+            <button onclick="filterCharacters('substantive')" id="filter-substantive" class="filter-btn px-4 py-2 rounded-xl font-round font-bold text-sm text-cocoaLight hover:bg-apricotLight/60 transition">
+              🧡 實詞家族 (6)
+            </button>
+            <button onclick="filterCharacters('function')" id="filter-function" class="filter-btn px-4 py-2 rounded-xl font-round font-bold text-sm text-cocoaLight hover:bg-mintLight/60 transition">
+              💚 虛詞家族 (5)
+            </button>
+          </div>
+        </div>
+
+        <!-- 實詞 vs 虛詞 快速對照小貼士 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-5 pt-5 border-t border-[#F3EAE0]">
+          <div class="flex items-start gap-3 bg-apricotLight/35 p-3.5 rounded-2xl border border-apricot/20">
+            <span class="text-2xl">🎒</span>
+            <div>
+              <h3 class="font-round font-bold text-sm text-apricot">實詞家族（名詞、動詞、形容詞、副詞、代詞、數量詞）</h3>
+              <p class="text-xs text-cocoaLight mt-0.5 leading-relaxed">有實際意義！就像「積木的本體」，可以單獨回答問題或擔任句子的主語、謂語、賓語。</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 bg-mintLight/45 p-3.5 rounded-2xl border border-mint/30">
+            <span class="text-2xl">🪄</span>
+            <div>
+              <h3 class="font-round font-bold text-sm text-teal-700">虛詞家族（介詞、連詞、助詞、嘆詞、擬聲詞）</h3>
+              <p class="text-xs text-cocoaLight mt-0.5 leading-relaxed">沒有具體實義！就像「黏著劑與魔法特效」，幫忙表達語氣、連接句子或表示聲音。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 小精靈角色卡片網格（JS 動態生成） -->
+      <div id="characterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- 由 renderCharacterCards() 填入 -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         模組二：句子解剖室（互動例句拆解器）
+         ========================================================= -->
+    <section id="section-analyzer" class="hidden animate-pop-in">
+      <div class="cozy-card rounded-3xl p-5 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F3EAE0] pb-5 mb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-skyLight text-blue-700 text-xs font-bold mb-1.5">🔍 互動句法透視鏡</span>
+            <h2 class="font-round font-black text-2xl sm:text-3xl text-cocoa">句子解剖室</h2>
+            <p class="text-sm text-cocoaLight mt-1">請先選擇一句國中國文例句，再點擊句子中的任何一個「詞語色塊」，召喚小精靈現身解說！</p>
+          </div>
+
+          <!-- 例句切換按鈕群 -->
+          <div class="flex flex-wrap gap-2" id="sentenceSelector">
+            <!-- JS 動態生成例句按鈕 -->
+          </div>
+        </div>
+
+        <!-- 當前例句標題與出處 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="sentenceBadge" class="px-3 py-1 rounded-lg bg-sunflowerLight text-amber-800 font-round font-bold text-xs">白話寫景</span>
+            <span id="sentenceSource" class="text-xs sm:text-sm font-bold text-cocoaLight">例句 1：現代散文句型</span>
+          </div>
+          <span class="text-xs text-cocoaLight">👆 點擊下方任意詞彙方塊查看解析</span>
+        </div>
+
+        <!-- 句子可點擊詞塊區 -->
+        <div id="sentenceTokensBox" class="bg-creamSoft/80 border-2 border-dashed border-[#E5D7C6] rounded-3xl p-5 sm:p-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4 min-h-[140px]">
+          <!-- JS 動態生成詞語色塊 -->
+        </div>
+
+        <!-- 整句詞性結構色帶圖 -->
+        <div class="mt-5">
+          <div class="text-xs font-bold text-cocoaLight mb-2 flex items-center justify-between">
+            <span>🌈 整句詞性結構色帶圖：</span>
+            <span id="sentenceStructureSummary" class="text-apricot">點擊詞塊可對照位置</span>
+          </div>
+          <div id="structureRibbon" class="flex w-full h-4 rounded-full overflow-hidden shadow-inner bg-creamSoft border border-[#EADBC8]">
+            <!-- JS 動態生成色帶 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方：被點擊詞彙的「小精靈現場解說台」 -->
+      <div id="analyzerDetailCard" class="cozy-card rounded-3xl p-6 sm:p-8 border-2 border-apricot/40 bg-gradient-to-br from-white to-creamSoft">
+        <!-- JS 動態渲染小精靈解說內容 -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         模組三：實戰小試身手（10 題互動闖關測驗）
+         ========================================================= -->
+    <section id="section-quiz" class="hidden animate-pop-in">
+      <!-- 測驗進行中容器 -->
+      <div id="quizPlayContainer" class="cozy-card rounded-3xl p-6 sm:p-9 max-w-3xl mx-auto">
+        <!-- 頂部進度與計分條 -->
+        <div class="flex items-center justify-between gap-4 mb-3">
+          <span id="quizTopicBadge" class="px-3.5 py-1 rounded-full bg-violetLight text-purple-700 font-round font-bold text-xs sm:text-sm">
+            第 1 / 10 題・基礎辨識
+          </span>
+          <div class="flex items-center gap-2 font-round font-bold text-sm text-cocoa">
+            <span>⭐ 目前積分：</span>
+            <span id="quizScoreText" class="text-apricot text-lg">0</span>
+          </div>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="w-full h-3 bg-creamSoft rounded-full overflow-hidden border border-[#EFE4D6] mb-7">
+          <div id="quizProgressBar" class="h-full bg-gradient-to-r from-sunflower via-apricot to-mint rounded-full transition-all duration-500" style="width: 10%"></div>
+        </div>
+
+        <!-- 題目展示區 -->
+        <div id="quizQuestionBox" class="animate-pop-in">
+          <h3 id="quizQuestionText" class="font-round font-bold text-lg sm:text-2xl text-cocoa leading-relaxed mb-6 bg-creamSoft/70 p-5 rounded-2xl border border-[#F0E3D3]">
+            題目載入中...
+          </h3>
+
+          <!-- 四個選項按鈕 -->
+          <div id="quizOptionsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- JS 動態生成選項 -->
+          </div>
+        </div>
+
+        <!-- 作答後的即時精靈回饋區 -->
+        <div id="quizFeedbackBox" class="hidden mt-6 p-5 rounded-2xl border-2 animate-pop-in">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div id="feedbackAvatar" class="w-16 h-16 flex-shrink-0 rounded-2xl bg-white p-1.5 shadow-sm border border-[#EFE4D6]">
+              <!-- 小精靈 SVG -->
+            </div>
+            <div class="flex-grow">
+              <h4 id="feedbackTitle" class="font-round font-black text-lg mb-1">答對囉！太棒了！</h4>
+              <p id="feedbackExplain" class="text-sm text-cocoa leading-relaxed">解析文字...</p>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button onclick="nextQuizQuestion()" id="nextQuestionBtn" class="px-6 py-2.5 rounded-xl bg-cocoa hover:bg-apricot text-white font-round font-bold text-sm shadow transition flex items-center gap-2">
+              <span>下一題挑戰</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 測驗結算：詞性大師榮譽證書 -->
+      <div id="quizResultContainer" class="hidden cozy-card rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto text-center animate-pop-in border-4 border-sunflower bg-gradient-to-b from-white via-cream to-sunflowerLight/30">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sunflower text-cocoa font-round font-black text-xs sm:text-sm shadow-sm mb-4">
+          <span>🏅 國中國文文法認證</span>
+        </div>
+
+        <h2 id="certRankTitle" class="font-round font-black text-3xl sm:text-4xl text-cocoa mb-2">
+          詞性大魔導士
+        </h2>
+        <p id="certSubtitle" class="text-sm sm:text-base text-cocoaLight mb-6">
+          你成功通過了 11 位詞性小精靈的聯合考驗！
+        </p>
+
+        <!-- 成績單數據卡 -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto mb-7">
+          <div class="bg-white rounded-2xl p-4 border border-[#EFE4D6] shadow-sm">
+            <div class="text-xs text-cocoaLight font-bold mb-1">總得分</div>
+            <div id="certScore" class="font-round font-black text-2xl sm:text-3xl text-apricot">100</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-[#EFE4D6] shadow-sm">
+            <div class="text-xs text-cocoaLight font-bold mb-1">答對題數</div>
+            <div id="certCorrectCount" class="font-round font-black text-2xl sm:text-3xl text-teal-600">10 / 10</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-[#EFE4D6] shadow-sm">
+            <div class="text-xs text-cocoaLight font-bold mb-1">精靈評價</div>
+            <div id="certGrade" class="font-round font-black text-2xl sm:text-3xl text-purple-600">S 級</div>
+          </div>
+        </div>
+
+        <!-- 錯題回顧區（若有錯題才顯示） -->
+        <div id="wrongReviewSection" class="hidden text-left bg-white/90 rounded-2xl p-5 border border-[#F0E3D3] mb-7">
+          <h3 class="font-round font-bold text-base text-apricot mb-3 flex items-center gap-2">
+            <span>📝 精靈錯題小筆記（複習一下更厲害！）</span>
+          </h3>
+          <div id="wrongReviewList" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+            <!-- JS 動態填入錯題解析 -->
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="restartQuiz()" class="px-7 py-3 rounded-2xl bg-apricot hover:bg-[#f07645] text-white font-round font-bold text-base shadow-md transition flex items-center gap-2">
+            <span>🔄</span>
+            <span>再挑戰一次</span>
+          </button>
+          <button onclick="switchTab('encyclopedia')" class="px-7 py-3 rounded-2xl bg-mint hover:bg-[#3dbdb4] text-white font-round font-bold text-base shadow-md transition flex items-center gap-2">
+            <span>🧚</span>
+            <span>回去複習精靈圖鑑</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 角色詳細檔案卡 Modal ==================== -->
+  <div id="characterModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-cocoa/45 backdrop-blur-sm p-4" onclick="closeModalOnBackdrop(event)">
+    <div id="modalCardBody" class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-sunflower relative max-h-[90vh] overflow-y-auto animate-pop-in">
+      <!-- JS 動態渲染詳細檔案 -->
+    </div>
+  </div>
+
+  <!-- 頁尾 -->
+  <footer class="text-center py-5 px-4 text-xs text-cocoaLight border-t border-[#F3EAE0] bg-cream/80 mt-8">
+    國中國文互動教學設計・詞性小精靈樂園（實詞 6 傑 × 虛詞 5 寶）
+  </footer>
+
+  <!-- ==================== JavaScript 資料與互動邏輯 ==================== -->
+  <script>
+    /**
+     * 11 位詞性擬人化小精靈資料庫
+     * 包含專屬可愛手繪風 SVG 插畫、配色主題、口頭禪、性格、文法絕招、例句與易混淆撇步
+     */
+    const POS_CHARACTERS = [
+      // ================= 實詞家族 (6位) =================
+      {
+        id: 'noun',
+        name: '名詞',
+        nickname: '命名小管家',
+        category: 'substantive',
+        categoryLabel: '實詞家族',
+        themeBg: 'bg-apricotLight',
+        themeBorder: 'border-apricot',
+        themeText: 'text-orange-700',
+        badgeColor: '#FF8A5B',
+        motto: '「世間萬物只要有名字，通通歸我管！」',
+        personality: '戴著標籤造型圓眼鏡、隨身攜帶一疊彩色便利貼的細心小管家。無論是看得見的蘋果、看得到的同學，還是摸不到的時間與勇氣，他都能精準貼上名字牌。',
+        grammarPower: '表示人、事、物、時間、處所或抽象概念的名稱。在句子裡最常擔任「主語」或「賓語」，前面通常可以加上數量詞（如：一顆太陽、一份勇氣）。',
+        examples: [
+          { sentence: '溫暖的【陽光】灑在【花蓮】的【稻田】上。', note: '具體事物與地名' },
+          { sentence: '成功需要【時間】與【勇氣】的累積。', note: '抽象名詞' }
+        ],
+        examTip: '【分辨小撇步】試著在詞語前面加「一個／一種」或「很多」，如果念起來很順（例如：很多勇氣、一個時間），它就是名詞小管家！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#FFE5D9"/>
+            <!-- 頭髮與呆毛 -->
+            <path d="M24 54 C24 26, 96 26, 96 54 C96 42, 82 36, 60 36 C38 36, 24 42, 24 54 Z" fill="#6B4423"/>
+            <path d="M58 24 Q64 12 72 20 Q62 22 60 28" fill="none" stroke="#6B4423" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="64" r="32" fill="#FFF3E6"/>
+            <!-- 腮紅 -->
+            <ellipse cx="42" cy="70" rx="5" ry="3" fill="#FF8A5B" opacity="0.45"/>
+            <ellipse cx="78" cy="70" rx="5" ry="3" fill="#FF8A5B" opacity="0.45"/>
+            <!-- 標籤造型大眼鏡 -->
+            <rect x="35" y="53" width="20" height="15" rx="5" fill="#FFFFFF" stroke="#FF8A5B" stroke-width="3"/>
+            <rect x="65" y="53" width="20" height="15" rx="5" fill="#FFFFFF" stroke="#FF8A5B" stroke-width="3"/>
+            <line x1="55" y1="60" x2="65" y2="60" stroke="#FF8A5B" stroke-width="3"/>
+            <!-- 眼睛與微笑 -->
+            <circle cx="45" cy="60" r="2.8" fill="#3D352E"/>
+            <circle cx="75" cy="60" r="2.8" fill="#3D352E"/>
+            <path d="M54 74 Q60 80 66 74" fill="none" stroke="#3D352E" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- 手拿名字標籤牌 -->
+            <g transform="translate(74, 78) rotate(-10)">
+              <rect x="0" y="0" width="32" height="20" rx="4" fill="#FFD166" stroke="#3D352E" stroke-width="2"/>
+              <circle cx="6" cy="10" r="2" fill="#FFFFFF"/>
+              <line x1="12" y1="7" x2="26" y2="7" stroke="#3D352E" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="13" x2="22" y2="13" stroke="#3D352E" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'verb',
+        name: '動詞',
+        nickname: '活力運動員',
+        category: 'substantive',
+        categoryLabel: '實詞家族',
+        themeBg: 'bg-mintLight',
+        themeBorder: 'border-mint',
+        themeText: 'text-teal-700',
+        badgeColor: '#4ECDC4',
+        motto: '「預備——跑！讓整個句子動起來！」',
+        personality: '頭綁運動頭帶、腳穿閃電跑鞋的能量小精靈！他不只喜歡跑跳碰，連大腦裡的「思考、喜歡」以及判斷用的「是、成為」也都是他的拿手絕活。',
+        grammarPower: '表示人或事物的動作行為、發展變化、心理活動，或是判斷、存在（如：是、有、在）。是句子的心臟（謂語核心）！',
+        examples: [
+          { sentence: '選手們在操場上奮力【奔跑】、【跳躍】。', note: '具體動作' },
+          { sentence: '我【喜歡】閱讀，也【希望】自己【成為】作家。', note: '心理活動與判斷' }
+        ],
+        examTip: '【分辨小撇步】試著在詞語前面加「不」或「沒」，或是後面加「了、著、過」（如：不思考、看過了），通順的話大多就是動詞！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#DDF7F5"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="64" r="32" fill="#FFF3E6"/>
+            <!-- 運動頭帶 -->
+            <path d="M29 52 Q60 44 91 52 L91 60 Q60 52 29 60 Z" fill="#4ECDC4"/>
+            <circle cx="60" cy="52" r="4" fill="#FFD166"/>
+            <!-- 頭髮 -->
+            <path d="M28 48 C30 24, 90 24, 92 48 C80 42, 40 42, 28 48 Z" fill="#3D352E"/>
+            <!-- 元氣星星眼 -->
+            <circle cx="47" cy="66" r="3.5" fill="#3D352E"/>
+            <circle cx="48" cy="65" r="1.2" fill="#FFFFFF"/>
+            <circle cx="73" cy="66" r="3.5" fill="#3D352E"/>
+            <circle cx="74" cy="65" r="1.2" fill="#FFFFFF"/>
+            <!-- 開朗大笑 -->
+            <path d="M51 75 Q60 85 69 75 Z" fill="#FF8A5B" stroke="#3D352E" stroke-width="2"/>
+            <!-- 碼表道具 -->
+            <circle cx="92" cy="84" r="13" fill="#FFD166" stroke="#3D352E" stroke-width="2.2"/>
+            <rect x="89" y="67" width="6" height="4" rx="1" fill="#3D352E"/>
+            <polyline points="92,78 92,84 97,86" fill="none" stroke="#3D352E" stroke-width="2" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'adjective',
+        name: '形容詞',
+        nickname: '百變造型師',
+        category: 'substantive',
+        categoryLabel: '實詞家族',
+        themeBg: 'bg-sunflowerLight',
+        themeBorder: 'border-sunflower',
+        themeText: 'text-amber-800',
+        badgeColor: '#F59E0B',
+        motto: '「交給我打扮，讓名詞瞬間閃閃發光！」',
+        personality: '左手拿調色盤、右手揮舞大畫筆的時尚藝術家。沒有他的世界會變得黑白無趣，他最喜歡幫名詞加上色彩、形狀、溫度與個性。',
+        grammarPower: '用來描寫或修飾人、事、物的性質、狀態、顏色或形狀（如：美麗、高大、溫暖、清澈）。常放在名詞前面，中間常接「的」。',
+        examples: [
+          { sentence: '【翠綠】的草地上開滿了【繽紛】的小花。', note: '描寫顏色與狀態' },
+          { sentence: '媽媽用【溫柔】的聲音說著【動聽】的故事。', note: '描寫性質' }
+        ],
+        examTip: '【分辨小撇步】形容詞最愛修飾「名詞」（如：【快樂】的時光），而且前面通常可以加上「很、非常」（如：很溫柔、非常翠綠）！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#FFF4D6"/>
+            <!-- 畫家貝雷帽 -->
+            <ellipse cx="62" cy="34" rx="30" ry="12" transform="rotate(-12 62 34)" fill="#FF8A5B" stroke="#3D352E" stroke-width="2"/>
+            <circle cx="66" cy="22" r="3.5" fill="#FF8A5B"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="64" r="31" fill="#FFF3E6"/>
+            <!-- 捲捲瀏海 -->
+            <path d="M30 52 Q42 42 52 50 Q62 40 72 50 Q82 42 90 52" fill="none" stroke="#8C5A3C" stroke-width="4" stroke-linecap="round"/>
+            <!-- 彎彎笑眼 -->
+            <path d="M42 63 Q47 58 52 63" fill="none" stroke="#3D352E" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M68 63 Q73 58 78 63" fill="none" stroke="#3D352E" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="41" cy="70" rx="4.5" ry="2.5" fill="#F472B6" opacity="0.45"/>
+            <ellipse cx="79" cy="70" rx="4.5" ry="2.5" fill="#F472B6" opacity="0.45"/>
+            <path d="M55 74 Q60 79 65 74" fill="none" stroke="#3D352E" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 調色盤 -->
+            <ellipse cx="32" cy="88" rx="16" ry="11" fill="#FDE68A" stroke="#3D352E" stroke-width="2"/>
+            <circle cx="26" cy="85" r="2.5" fill="#FF8A5B"/>
+            <circle cx="33" cy="83" r="2.5" fill="#4ECDC4"/>
+            <circle cx="39" cy="87" r="2.5" fill="#A78BFA"/>
+          </svg>`
+      },
+      {
+        id: 'adverb',
+        name: '副詞',
+        nickname: '精準節拍器',
+        category: 'substantive',
+        categoryLabel: '實詞家族',
+        themeBg: 'bg-violetLight',
+        themeBorder: 'border-violetSoft',
+        themeText: 'text-purple-700',
+        badgeColor: '#A78BFA',
+        motto: '「快一點、非常棒、已經完成——節奏我掌控！」',
+        personality: '戴著偵探放大鏡與節拍器耳機的嚴謹小夥伴。他從不直接去打扮名詞，而是專門跟在「動詞」和「形容詞」前面，精準調整程度、時間、範圍或語氣。',
+        grammarPower: '用來修飾或限制「動詞」與「形容詞」，表示程度（很、非常）、時間（已經、曾經）、範圍（都、只）、頻率（常常）或否定（不、沒）。',
+        examples: [
+          { sentence: '春風【悄悄】地吹過，花兒【已經】【全部】綻放了。', note: '修飾動詞' },
+          { sentence: '這道題目【非常】簡單，大家【都】答對了。', note: '修飾形容詞與範圍' }
+        ],
+        examTip: '【會考必考區分】形容詞修飾「名詞」（【快樂】的人）；副詞修飾「動詞／形容詞」（【快樂】地唱歌、【非常】快樂）！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#EDE9FE"/>
+            <!-- 耳機頭箍 -->
+            <path d="M26 60 C26 28, 94 28, 94 60" fill="none" stroke="#A78BFA" stroke-width="6" stroke-linecap="round"/>
+            <rect x="20" y="52" width="10" height="20" rx="5" fill="#7C3AED"/>
+            <rect x="90" y="52" width="10" height="20" rx="5" fill="#7C3AED"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="64" r="30" fill="#FFF3E6"/>
+            <path d="M32 50 Q60 36 88 50" fill="#4C1D95"/>
+            <!-- 專注眼神 -->
+            <circle cx="48" cy="63" r="3" fill="#3D352E"/>
+            <circle cx="72" cy="63" r="3" fill="#3D352E"/>
+            <path d="M44 57 L52 59" stroke="#3D352E" stroke-width="2" stroke-linecap="round"/>
+            <path d="M76 57 L68 59" stroke="#3D352E" stroke-width="2" stroke-linecap="round"/>
+            <path d="M55 75 L65 75" stroke="#3D352E" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- 放大鏡 -->
+            <circle cx="88" cy="84" r="11" fill="#DBEAFE" stroke="#3D352E" stroke-width="2.5"/>
+            <line x1="96" y1="92" x2="104" y2="100" stroke="#3D352E" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'pronoun',
+        name: '代詞',
+        nickname: '替身小演員',
+        category: 'substantive',
+        categoryLabel: '實詞家族',
+        themeBg: 'bg-skyLight',
+        themeBorder: 'border-skySoft',
+        themeText: 'text-blue-700',
+        badgeColor: '#60A5FA',
+        motto: '「名字唸十遍太累啦，換我上台當替身！」',
+        personality: '隨身帶著微笑面具的千面小演員！只要句子裡一直重複出現同一個名字，他就會立刻戴上面具頂替上場，讓文章變得簡潔又流暢。',
+        grammarPower: '用來代替人、事、物、處所或數量的詞，分為人稱代詞（我、你、他們、彼此）、指示代詞（這、那、這裡）與疑問代詞（誰、什麼、哪裡）。',
+        examples: [
+          { sentence: '【我】和【你】約好，【這】週末一起去【那裡】野餐。', note: '人稱與指示代詞' },
+          { sentence: '請問是【誰】把教室打掃得【這麼】乾淨？', note: '疑問與指示代詞' }
+        ],
+        examTip: '【分辨小撇步】看到「你我他、這那誰、什麼、怎麼、彼此、大家」，就想想它是不是正在「代替」某個名詞或情況！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#DBEAFE"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="64" r="31" fill="#FFF3E6"/>
+            <!-- 俏皮斜瀏海 -->
+            <path d="M29 56 C30 28, 90 28, 91 56 C78 44, 52 46, 29 56 Z" fill="#2563EB"/>
+            <!-- 眨眼表情 -->
+            <circle cx="47" cy="63" r="3.2" fill="#3D352E"/>
+            <path d="M68 63 Q73 59 78 63" fill="none" stroke="#3D352E" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M54 74 Q60 80 66 74" fill="none" stroke="#3D352E" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 戲劇小面具 -->
+            <g transform="translate(72, 72) rotate(12)">
+              <path d="M0 0 H26 V16 C26 24, 13 28, 13 28 C13 28, 0 24, 0 16 Z" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.2"/>
+              <circle cx="8" cy="10" r="2" fill="#3D352E"/>
+              <circle cx="18" cy="10" r="2" fill="#3D352E"/>
+              <path d="M9 18 Q13 22 17 18" fill="none" stroke="#FF8A5B" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'numeral_measure',
+        name: '數量詞',
+        nickname: '精算小會計',
+        category: 'substantive',
+        categoryLabel: '實詞家族',
+        themeBg: 'bg-roseLight',
+        themeBorder: 'border-roseSoft',
+        themeText: 'text-pink-700',
+        badgeColor: '#F472B6',
+        motto: '「數詞加量詞，點名計算一絲不苟！」',
+        personality: '拿著迷你算盤與量杯的雙人組小會計！「數詞」負責報出數字（一、百、半），「量詞」負責搭配單位（本、陣、趟），兩人形影不離地幫名詞計算數量。',
+        grammarPower: '由表示數目的「數詞」與表示計算單位的「量詞」（分物量詞與動量詞）組合而成，常用來修飾名詞或動詞。',
+        examples: [
+          { sentence: '桌上有【三本】故事書和【一杯】溫熱的牛奶。', note: '物量詞（計算事物）' },
+          { sentence: '他把這首古詩反覆朗誦了【兩遍】。', note: '動量詞（計算動作次數）' }
+        ],
+        examTip: '【文言文特別注意】古文中「三思而後行」、「百戰百勝」的「三、百」常是虛數（表很多），但詞性依然屬於數詞喔！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#FCE7F3"/>
+            <!-- 雙馬尾 -->
+            <circle cx="28" cy="48" r="10" fill="#9D174D"/>
+            <circle cx="92" cy="48" r="10" fill="#9D174D"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="64" r="30" fill="#FFF3E6"/>
+            <path d="M31 54 C34 30, 86 30, 89 54 Q60 44 31 54 Z" fill="#9D174D"/>
+            <!-- 圓圓大眼 -->
+            <circle cx="48" cy="63" r="3.3" fill="#3D352E"/>
+            <circle cx="72" cy="63" r="3.3" fill="#3D352E"/>
+            <path d="M55 74 Q60 78 65 74" fill="none" stroke="#3D352E" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 迷你算盤 -->
+            <g transform="translate(22, 80)">
+              <rect x="0" y="0" width="32" height="22" rx="4" fill="#FDE68A" stroke="#3D352E" stroke-width="2"/>
+              <line x1="4" y1="8" x2="28" y2="8" stroke="#3D352E" stroke-width="1.5"/>
+              <line x1="4" y1="15" x2="28" y2="15" stroke="#3D352E" stroke-width="1.5"/>
+              <circle cx="10" cy="8" r="2.5" fill="#F472B6"/>
+              <circle cx="20" cy="8" r="2.5" fill="#F472B6"/>
+              <circle cx="14" cy="15" r="2.5" fill="#4ECDC4"/>
+            </g>
+          </svg>`
+      },
+
+      // ================= 虛詞家族 (5位) =================
+      {
+        id: 'preposition',
+        name: '介詞',
+        nickname: '引路小導遊',
+        category: 'function',
+        categoryLabel: '虛詞家族',
+        themeBg: 'bg-mintLight',
+        themeBorder: 'border-mint',
+        themeText: 'text-teal-800',
+        badgeColor: '#14B8A6',
+        motto: '「跟著我的小旗子，帶你找到時間、地點與對象！」',
+        personality: '戴著導遊帽、高舉三角小旗子的熱心領隊！他有個鐵律：絕對不單獨行動，後面一定要牽著「名詞」或「代詞」組成團隊，幫忙交代動作發生的背景。',
+        grammarPower: '放在名詞或代詞前面，組成「介賓短語」，用來介紹動作的時間（在、從）、處所（往、向）、對象（對、跟、給）或處置被動（把、被）。',
+        examples: [
+          { sentence: '我們【在】教室裡，【對】老師【把】問題說清楚。', note: '處所、對象、處置' },
+          { sentence: '他【從】花蓮出發，【沿著】海岸線騎單車。', note: '起點與路線' }
+        ],
+        examTip: '【動詞 vs 介詞大魔王】看句子裡有沒有其他主要動詞！例如：「他【在】家」（沒別的動詞→「在」是動詞）；「他【在】家看書」（有主要動詞「看」→「在」是介詞）！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#DDF7F5"/>
+            <!-- 導遊帽 -->
+            <path d="M36 44 Q60 24 84 44 Z" fill="#14B8A6" stroke="#3D352E" stroke-width="2"/>
+            <ellipse cx="60" cy="44" rx="30" ry="5" fill="#0F766E"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="65" r="29" fill="#FFF3E6"/>
+            <circle cx="48" cy="64" r="3" fill="#3D352E"/>
+            <circle cx="72" cy="64" r="3" fill="#3D352E"/>
+            <path d="M54 74 Q60 80 66 74" fill="none" stroke="#3D352E" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 導遊小旗子 -->
+            <line x1="92" y1="46" x2="92" y2="98" stroke="#3D352E" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="92,48 112,56 92,64" fill="#FF8A5B" stroke="#3D352E" stroke-width="1.8"/>
+          </svg>`
+      },
+      {
+        id: 'conjunction',
+        name: '連詞',
+        nickname: '牽線紅娘',
+        category: 'function',
+        categoryLabel: '虛詞家族',
+        themeBg: 'bg-apricotLight',
+        themeBorder: 'border-apricot',
+        themeText: 'text-orange-800',
+        badgeColor: '#FB7185',
+        motto: '「來來來，手牽手把詞語和句子連在一起！」',
+        personality: '手持彩虹緞帶的快樂紅娘兼橋梁工程師！只要看到兩個詞語或兩句話各自孤單，她就會立刻拋出緞帶把它們連接起來，展現並列、因果或轉折關係。',
+        grammarPower: '用來連接詞、短語或分句的虛詞。常見有並列（和、與、及）、遞進（而且、不但）、轉折（雖然、但是、卻）、因果（因為、所以）與假設（如果）。',
+        examples: [
+          { sentence: '我【和】弟弟【不但】愛看書，【而且】喜歡寫作。', note: '連接詞語與分句' },
+          { sentence: '【雖然】今天下雨，【但是】大家依然準時到校。', note: '轉折關係連接' }
+        ],
+        examTip: '【「和」字怎麼分？】試著把前後兩個詞對調！如果意思不變（如：「我【和】你」＝「你【和】我」），就是連詞；不能對調（如：「我【和】他說話」）則是介詞！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#FFE5D9"/>
+            <!-- 蝴蝶結頭飾 -->
+            <polygon points="44,32 60,40 44,46" fill="#FB7185" stroke="#3D352E" stroke-width="1.8"/>
+            <polygon points="76,32 60,40 76,46" fill="#FB7185" stroke="#3D352E" stroke-width="1.8"/>
+            <circle cx="60" cy="40" r="4" fill="#FFD166"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="65" r="29" fill="#FFF3E6"/>
+            <path d="M44 63 Q48 59 52 63" fill="none" stroke="#3D352E" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M68 63 Q72 59 76 63" fill="none" stroke="#3D352E" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M54 74 Q60 80 66 74" fill="none" stroke="#3D352E" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 飄揚緞帶 -->
+            <path d="M18 86 Q40 76 60 88 T102 82" fill="none" stroke="#FB7185" stroke-width="4" stroke-linecap="round"/>
+          </svg>`
+      },
+      {
+        id: 'particle',
+        name: '助詞',
+        nickname: '語氣魔法師',
+        category: 'function',
+        categoryLabel: '虛詞家族',
+        themeBg: 'bg-violetLight',
+        themeBorder: 'border-violetSoft',
+        themeText: 'text-purple-800',
+        badgeColor: '#8B5CF6',
+        motto: '「叮咚！黏在詞句旁邊施展語氣與結構魔法！」',
+        personality: '揮舞星星仙女棒的嬌小魔法師！她個頭最小、沒有獨立實義，但只要輕輕黏在詞語或句尾，就能讓句子瞬間產生完成、持續、疑問或感嘆的魔力。',
+        grammarPower: '附著在詞、短語或句子上，表示結構關係（的、地、得、所）、動態時態（了、著、過）或句末語氣（嗎、呢、吧、啊、罷了）。',
+        examples: [
+          { sentence: '他開心地笑【了】，高興【得】跳了起來！', note: '結構與動態助詞' },
+          { sentence: '這座山真美【啊】，你去過【嗎】？', note: '語氣助詞' }
+        ],
+        examTip: '【白勺「的」、土也「地」、雙人「得」口訣】名詞前面用「的」（美麗的花）；動詞前面用「地」（快樂地唱）；動詞後面用「得」（跑得飛快）！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#EDE9FE"/>
+            <!-- 魔法小尖帽 -->
+            <polygon points="60,16 36,46 84,46" fill="#8B5CF6" stroke="#3D352E" stroke-width="2"/>
+            <ellipse cx="60" cy="46" rx="30" ry="5" fill="#7C3AED"/>
+            <circle cx="60" cy="33" r="3" fill="#FFD166"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="66" r="28" fill="#FFF3E6"/>
+            <circle cx="49" cy="65" r="3" fill="#3D352E"/>
+            <circle cx="71" cy="65" r="3" fill="#3D352E"/>
+            <path d="M55 74 Q60 79 65 74" fill="none" stroke="#3D352E" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 星星魔法棒 -->
+            <line x1="88" y1="96" x2="100" y2="74" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="100,64 103,71 110,72 105,77 106,84 100,80 94,84 95,77 90,72 97,71" fill="#FFD166" stroke="#3D352E" stroke-width="1.5"/>
+          </svg>`
+      },
+      {
+        id: 'interjection',
+        name: '嘆詞',
+        nickname: '情緒大聲公',
+        category: 'function',
+        categoryLabel: '虛詞家族',
+        themeBg: 'bg-sunflowerLight',
+        themeBorder: 'border-sunflower',
+        themeText: 'text-amber-900',
+        badgeColor: '#F97316',
+        motto: '「哇！唉！喂！情緒來了就大聲喊出來！」',
+        personality: '隨身扛著超大擴音器的直率小精靈！他最特別的地方是「完全不跟其他詞語發生結構關係」，總是獨立站在句子最前面，用逗號或驚嘆號與後面隔開。',
+        grammarPower: '表示感嘆、驚訝、喜悅、悲傷或呼喚、應答的聲音（如：啊、哎呀、唉、喂、嗯、哼）。在句子中作獨立成分。',
+        examples: [
+          { sentence: '【唉】！時間過得真快，轉眼就要段考了。', note: '表示感嘆無奈' },
+          { sentence: '【喂】，請問圖書館怎麼走？／【嗯】，我知道了。', note: '呼喚與應答' }
+        ],
+        examTip: '【嘆詞 vs 語氣助詞】站在「句子最前面」獨立發聲的是嘆詞（【啊】！下雪了）；黏在「句子最後面」幫忙收尾的是助詞（下雪了【啊】！）',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#FFF4D6"/>
+            <!-- 衝天呆毛 -->
+            <path d="M56 32 L60 16 L66 32" fill="#F97316" stroke="#3D352E" stroke-width="2" stroke-linejoin="round"/>
+            <!-- 臉蛋 -->
+            <circle cx="56" cy="64" r="29" fill="#FFF3E6"/>
+            <circle cx="45" cy="61" r="3.2" fill="#3D352E"/>
+            <circle cx="67" cy="61" r="3.2" fill="#3D352E"/>
+            <!-- 驚訝 O 型嘴 -->
+            <ellipse cx="56" cy="75" rx="6" ry="7" fill="#FF8A5B" stroke="#3D352E" stroke-width="2.2"/>
+            <!-- 大聲公道具 -->
+            <g transform="translate(74, 66) rotate(-15)">
+              <polygon points="0,8 22,0 22,24 0,16" fill="#FF8A5B" stroke="#3D352E" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="-4" y="9" width="5" height="10" rx="2" fill="#3D352E"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: 'onomatopoeia',
+        name: '擬聲詞',
+        nickname: '音效擬音師',
+        category: 'function',
+        categoryLabel: '虛詞家族',
+        themeBg: 'bg-skyLight',
+        themeBorder: 'border-skySoft',
+        themeText: 'text-sky-800',
+        badgeColor: '#0EA5E9',
+        motto: '「潺潺、轟隆、喵喵——我是大自然的錄音師！」',
+        personality: '戴著專業錄音室大耳機、舉著毛絨絨收音麥克風的擬音天才！他能把風聲、雨聲、雷聲、動物叫聲通通變成文字，讓讀者在看文章時彷彿身歷其境。',
+        grammarPower: '用來模擬自然界或人類生活各種聲音的詞（如：潺潺、淅瀝嘩啦、轟隆隆、叮咚、呼呼）。常當作狀語修飾動詞，或當定語修飾名詞。',
+        examples: [
+          { sentence: '溪水【潺潺】地流過山谷，樹葉被風吹得【沙沙】作響。', note: '模擬自然流水與風聲' },
+          { sentence: '窗外突然傳來【轟隆隆】的雷聲。', note: '模擬雷鳴聲' }
+        ],
+        examTip: '【分辨小撇步】只要這個詞本身「沒有文字意義，純粹在模仿某種聲音」（例如：關關雎鳩的「關關」、磨刀霍霍的「霍霍」），就是擬聲詞！',
+        svg: `
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <circle cx="60" cy="62" r="44" fill="#DBEAFE"/>
+            <!-- 錄音室大耳罩 -->
+            <path d="M24 62 C24 26, 96 26, 96 62" fill="none" stroke="#0EA5E9" stroke-width="6"/>
+            <rect x="17" y="50" width="12" height="24" rx="6" fill="#0284C7" stroke="#3D352E" stroke-width="2"/>
+            <rect x="91" y="50" width="12" height="24" rx="6" fill="#0284C7" stroke="#3D352E" stroke-width="2"/>
+            <!-- 臉蛋 -->
+            <circle cx="60" cy="65" r="29" fill="#FFF3E6"/>
+            <path d="M44 63 Q48 58 52 63" fill="none" stroke="#3D352E" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M68 63 Q72 58 76 63" fill="none" stroke="#3D352E" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M54 74 Q60 80 66 74" fill="none" stroke="#3D352E" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 收音麥克風 -->
+            <rect x="82" y="76" width="12" height="18" rx="6" fill="#64748B" stroke="#3D352E" stroke-width="2"/>
+            <line x1="88" y1="94" x2="88" y2="104" stroke="#3D352E" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+      }
+    ];
+
+    /**
+     * 模組二：句子解剖室精選 6 句經典國中國文例句
+     */
+    const SENTENCE_EXAMPLES = [
+      {
+        id: 0,
+        title: '例句 1：白話寫景句',
+        badge: '白話抒情',
+        source: '經典自然寫景練習',
+        summary: '形容詞 + 名詞 + 副詞 + 助詞 + 動詞 + 助詞 + 形容詞 + 助詞 + 名詞',
+        tokens: [
+          { text: '微風', posId: 'noun', reason: '「微風」是一種自然現象的名稱，擔任這句話的主語（主角），所以是名詞小管家！' },
+          { text: '輕輕', posId: 'adverb', reason: '「輕輕」在這裡修飾後面的動作「吹拂」，說明吹拂的狀態與程度，因此是副詞節拍器！' },
+          { text: '地', posId: 'particle', reason: '土也「地」黏在副詞與動詞「吹拂」之間，負責連接修飾動作，是標準的結構助詞魔法師！' },
+          { text: '吹拂', posId: 'verb', reason: '「吹拂」是微風發出的具體動作，讓整幅畫面動了起來，屬於動詞運動員！' },
+          { text: '著', posId: 'particle', reason: '「著」黏在動詞「吹拂」後面，表示動作正在持續進行中，是動態助詞魔法師！' },
+          { text: '翠綠', posId: 'adjective', reason: '「翠綠」用來描寫後面名詞「稻田」的顏色與生機，幫名詞上色，是形容詞造型師！' },
+          { text: '的', posId: 'particle', reason: '白勺「的」站在形容詞「翠綠」與名詞「稻田」中間，是結構助詞魔法師！' },
+          { text: '稻田', posId: 'noun', reason: '「稻田」是具體地點與事物的名稱，在句尾當賓語，是名詞小管家！' }
+        ]
+      },
+      {
+        id: 1,
+        title: '例句 2：日常感嘆句',
+        badge: '多詞性大集合',
+        source: '生活情境綜合句型',
+        summary: '嘆詞 + 代詞 + 副詞 + 副詞 + 介詞 + 數量詞 + 形容詞 + 助詞 + 名詞 + 動詞 + 助詞',
+        tokens: [
+          { text: '唉！', posId: 'interjection', reason: '「唉！」獨立站在句子最前面，後面跟著驚嘆號，直接抒發驚訝感嘆的情緒，是情緒大聲公嘆詞！' },
+          { text: '他', posId: 'pronoun', reason: '「他」用來代替某位男生的名字，避免重複稱呼，是稱職的替身小演員代詞！' },
+          { text: '竟然', posId: 'adverb', reason: '「竟然」修飾後面的動詞「看完」，表達出乎意料的語氣，屬於語氣副詞節拍器！' },
+          { text: '已經', posId: 'adverb', reason: '「已經」用來限制動作完成的時間狀態，修飾動詞，是時間副詞節拍器！' },
+          { text: '把', posId: 'preposition', reason: '「把」引出後面被處置的對象「那本厚厚的書」，組成介賓短語，是引路小導遊介詞！' },
+          { text: '那本', posId: 'numeral_measure', reason: '由指示代詞「那」加上計算書籍單位的量詞「本」（常合稱指量詞／數量詞組），負責點名計算！' },
+          { text: '厚厚', posId: 'adjective', reason: '「厚厚」描寫「書」的外觀厚度與狀態，幫名詞做造型，是形容詞造型師！' },
+          { text: '的', posId: 'particle', reason: '白勺「的」連接形容詞「厚厚」與名詞「書」，是結構助詞魔法師！' },
+          { text: '書', posId: 'noun', reason: '「書」是具體物品的名稱，是名詞小管家！' },
+          { text: '看完', posId: 'verb', reason: '「看完」表示閱讀動作的進行與結束，是動詞運動員！' },
+          { text: '了！', posId: 'particle', reason: '「了」放在句尾，既表示動作完成又加強感嘆語氣，是助詞魔法師！' }
+        ]
+      },
+      {
+        id: 2,
+        title: '例句 3：劉禹錫〈陋室銘〉',
+        badge: '國中文言必考',
+        source: '唐・劉禹錫〈陋室銘〉',
+        summary: '名詞 + 副詞 + 動詞 + 形容詞 + 動詞 + 名詞 + 連詞 + 形容詞',
+        tokens: [
+          { text: '山', posId: 'noun', reason: '「山」是自然界事物的名稱，擔任這句的主語，是名詞小管家！' },
+          { text: '不', posId: 'adverb', reason: '「不」放在動詞「在」前面表示否定，專門修飾動詞與形容詞，是否定副詞節拍器！' },
+          { text: '在', posId: 'verb', reason: '在古文中「在」表示「在於、決定於」的意思，是句子的主要謂語動詞，並非介詞喔！' },
+          { text: '高', posId: 'adjective', reason: '「高」用來描寫山的高度狀態，屬於形容詞造型師！' },
+          { text: '有', posId: 'verb', reason: '「有」表示存在或擁有的動作狀態，後面帶著賓語「仙」，是動詞運動員！' },
+          { text: '仙', posId: 'noun', reason: '「仙」（仙人）是人物名稱，擔任「有」的賓語，是名詞小管家！' },
+          { text: '則', posId: 'conjunction', reason: '在文言文中「則」相當於白話的「就、便」，負責連接前後兩個分句，是牽線紅娘連詞！' },
+          { text: '名', posId: 'adjective', reason: '【會考轉品重點】「名」本是名詞，但在此處作謂語，轉品當作「出名的、著名的」，成為形容詞造型師！' }
+        ]
+      },
+      {
+        id: 3,
+        title: '例句 4：擬聲詞寫景句',
+        badge: '聽覺摹寫',
+        source: '大自然聽覺觀察句',
+        summary: '名詞 + 擬聲詞 + 助詞 + 動詞 + 介詞 + 名詞 + 連詞 + 名詞 + 之間',
+        tokens: [
+          { text: '溪水', posId: 'noun', reason: '「溪水」是自然界水流的名字，擔任主語，是名詞小管家！' },
+          { text: '潺潺', posId: 'onomatopoeia', reason: '「潺潺」沒有具體實義，純粹模仿流水清脆流動的聲音，是音效擬音師擬聲詞！' },
+          { text: '地', posId: 'particle', reason: '土也「地」附著在擬聲詞「潺潺」後面，連接動作「流過」，是結構助詞魔法師！' },
+          { text: '流過', posId: 'verb', reason: '「流過」是溪水移動的動作，是句子的核心動詞運動員！' },
+          { text: '在', posId: 'preposition', reason: '「在」帶出後面動作發生的處所「青山與綠樹」，組成介賓短語，是引路小導遊介詞！' },
+          { text: '青山', posId: 'noun', reason: '「青山」是地理景物的名稱，是名詞小管家！' },
+          { text: '與', posId: 'conjunction', reason: '「與」相當於「和」，把前後兩個名詞「青山」和「綠樹」平等連接起來，是牽線紅娘連詞！' },
+          { text: '綠樹', posId: 'noun', reason: '「綠樹」是植物的名稱，與「青山」並列，是名詞小管家！' }
+        ]
+      },
+      {
+        id: 4,
+        title: '例句 5：陶淵明〈五柳先生傳〉',
+        badge: '古文經典名句',
+        source: '東晉・陶淵明〈五柳先生傳〉',
+        summary: '動詞 + 動詞 + 連詞 + 副詞 + 動詞 + 動詞',
+        tokens: [
+          { text: '好', posId: 'verb', reason: '讀作ㄏㄠˋ，「喜愛、愛好」的意思，表達心理喜好動作，是動詞運動員！（不是形容詞「好壞」的ㄏㄠˇ喔！）' },
+          { text: '讀書', posId: 'verb', reason: '「讀書」是閱讀書籍的行為動作，擔任「好」的賓語，是動詞運動員！' },
+          { text: '不', posId: 'adverb', reason: '「不」否定後面的動詞「求」，是否定副詞節拍器！' },
+          { text: '求', posId: 'verb', reason: '「求」是追求、探究的動作，是動詞運動員！' },
+          { text: '甚', posId: 'adverb', reason: '「甚」在古文裡是「很、非常、過分」的意思，用來修飾後面的「解」，是程度副詞節拍器！' },
+          { text: '解', posId: 'verb', reason: '「解」在這裡是「理解、通曉」的心理動作，屬於動詞運動員！' }
+        ]
+      },
+      {
+        id: 5,
+        title: '例句 6：數量與狀態描寫',
+        badge: '生活對話句',
+        source: '校園日常觀察',
+        summary: '數量詞 + 形容詞 + 助詞 + 名詞 + 副詞 + 動詞 + 助詞 + 副詞 + 形容詞',
+        tokens: [
+          { text: '三隻', posId: 'numeral_measure', reason: '數詞「三」搭配計算動物的量詞「隻」，精準點算數量，是精算小會計數量詞！' },
+          { text: '可愛', posId: 'adjective', reason: '「可愛」描寫小貓給人的感覺與性質，是百變造型師形容詞！' },
+          { text: '的', posId: 'particle', reason: '白勺「的」站在形容詞「可愛」與名詞「小貓」中間，是結構助詞魔法師！' },
+          { text: '小貓', posId: 'noun', reason: '「小貓」是動物的名稱，擔任這句話的主語，是名詞小管家！' },
+          { text: '正', posId: 'adverb', reason: '「正」（正在）表示動作進行的時間狀態，修飾後面的「玩」，是時間副詞節拍器！' },
+          { text: '玩', posId: 'verb', reason: '「玩」是小貓進行的遊戲動作，是活力運動員動詞！' },
+          { text: '得', posId: 'particle', reason: '雙人「得」站在動詞「玩」後面，負責引出補充說明玩耍程度的結果，是結構助詞魔法師！' },
+          { text: '非常', posId: 'adverb', reason: '「非常」修飾後面的形容詞「開心」，把開心的程度拉到最高，是程度副詞節拍器！' },
+          { text: '開心', posId: 'adjective', reason: '「開心」描寫小貓的情緒狀態，補充說明玩耍的結果，是百變造型師形容詞！' }
+        ]
+      }
+    ];
+
+    /**
+     * 模組三：10 道國中會考與段考詞性辨析挑戰題（含兼類詞與易混淆題型）
+     */
+    const QUIZ_QUESTIONS = [
+      {
+        topic: '第 1 / 10 題・兼類詞大考驗',
+        question: '請比較下列兩句中的「鎖」字：「出門前請記得把大門【鎖】好」與「媽媽買了一把堅固的銅【鎖】」。這兩個「鎖」的詞性分別為何？',
+        options: [
+          '動詞 ／ 名詞',
+          '名詞 ／ 動詞',
+          '形容詞 ／ 名詞',
+          '動詞 ／ 形容詞'
+        ],
+        answer: 0,
+        spiritId: 'verb',
+        explain: '第一句「把大門【鎖】好」是上鎖的動作，屬於「動詞」；第二句「一把堅固的銅【鎖】」前面有數量詞「一把」與形容詞「堅固」，指的是物品名稱，屬於「名詞」！'
+      },
+      {
+        topic: '第 2 / 10 題・「的／地／得」魔法陣',
+        question: '下列句子括號中的「的、地、得」，哪一個在句子中負責連接「動詞」與後面的「程度補語」？',
+        options: [
+          '他今天高興【得】合不攏嘴。',
+          '草原上開滿了美麗【的】野花。',
+          '小鳥在枝頭快樂【地】唱歌。',
+          '這是我最喜歡【的】一本書。'
+        ],
+        answer: 0,
+        spiritId: 'particle',
+        explain: '雙人「得」專門站在「動詞」後面（高興得…、跑得…），引出動作的程度或結果，屬於結構助詞！其餘選項都是修飾名詞的「的」或修飾動詞的「地」。'
+      },
+      {
+        topic: '第 3 / 10 題・形容詞 vs 副詞',
+        question: '「他【非常】努力地準備這次段考，果然考出了【亮眼】的成績。」句中【非常】與【亮眼】的詞性分別是？',
+        options: [
+          '副詞 ／ 形容詞',
+          '形容詞 ／ 副詞',
+          '副詞 ／ 副詞',
+          '動詞 ／ 形容詞'
+        ],
+        answer: 0,
+        spiritId: 'adverb',
+        explain: '【非常】用來修飾後面的狀態「努力」，表示程度，是「副詞」；【亮眼】用來修飾後面的名詞「成績」，描寫性質，是「形容詞」！'
+      },
+      {
+        topic: '第 4 / 10 題・介詞 vs 動詞陷阱',
+        question: '下列哪一個句子中的「在」字，詞性屬於「介詞」（引路小導遊），而不是「動詞」？',
+        options: [
+          '同學們都【在】操場上練習大隊接力。',
+          '請問王老師現在【在】辦公室嗎？',
+          '成功【在】於平時不斷的努力。',
+          '爸爸目前不【在】家，請晚點再打來。'
+        ],
+        answer: 0,
+        spiritId: 'preposition',
+        explain: '第一句有主要動詞「練習」，所以「【在】操場上」是交代練習的地點，此時的「在」是介詞！其他三句的「在」都是句中唯一的核心動詞。'
+      },
+      {
+        topic: '第 5 / 10 題・國中文言文詞性',
+        question: '劉禹錫〈陋室銘〉：「山不在高，有仙【則】名。」句中的「則」字，負責連接前後兩個分句，請問它的詞性是？',
+        options: [
+          '連詞',
+          '介詞',
+          '嘆詞',
+          '擬聲詞'
+        ],
+        answer: 0,
+        spiritId: 'conjunction',
+        explain: '文言文中的「則」相當於白話的「就、便」，負責把條件分句與結果分句連接起來，是「牽線紅娘」連詞！'
+      },
+      {
+        topic: '第 6 / 10 題・嘆詞 vs 語氣助詞',
+        question: '比較這兩句話：「【啊】！原來這道題目這麼簡單！」與「這道題目真是太簡單了【啊】！」兩個「啊」字的詞性分別為何？',
+        options: [
+          '嘆詞 ／ 助詞',
+          '助詞 ／ 嘆詞',
+          '擬聲詞 ／ 助詞',
+          '連詞 ／ 嘆詞'
+        ],
+        answer: 0,
+        spiritId: 'interjection',
+        explain: '站在句子最前面獨立發聲、表達驚訝感嘆的是「嘆詞」（情緒大聲公）；附著在句子最末尾幫忙收尾語氣的是「語氣助詞」（語氣魔法師）！'
+      },
+      {
+        topic: '第 7 / 10 題・「和」字大考驗',
+        question: '下列哪一個句子中的「和」字，是負責連接兩個並列名詞的「連詞」？',
+        options: [
+          '圖書館裡有許多漫畫【和】百科全書。',
+          '我昨天【和】班長一起去老師辦公室。',
+          '你別再【和】弟弟計較這件小事了。',
+          '他笑著【和】大家揮手道別。'
+        ],
+        answer: 0,
+        spiritId: 'conjunction',
+        explain: '只有「漫畫【和】百科全書」前後兩個名詞可以對調且意思完全不變，這是「連詞」；其他三句的「和」都引出動作的對象（相當於「跟、對」），屬於「介詞」。'
+      },
+      {
+        topic: '第 8 / 10 題・擬聲詞辨識',
+        question: '下列文句「 」內的詞語，哪一個純粹模仿聲音，屬於「擬聲詞」？',
+        options: [
+          '秋風吹過竹林，竹葉發出「沙沙」的聲響。',
+          '他「悄悄」地推開房門，深怕吵醒家人。',
+          '大家「紛紛」舉手發表自己的看法。',
+          '這座湖泊的湖水「清澈」見底。'
+        ],
+        answer: 0,
+        spiritId: 'onomatopoeia',
+        explain: '「沙沙」純粹模仿風吹竹葉的聲音，沒有實際詞義，是「擬聲詞」；「悄悄、紛紛」是修飾動作狀態的副詞，「清澈」是形容詞。'
+      },
+      {
+        topic: '第 9 / 10 題・代詞小演員',
+        question: '「【大家】在【這裡】彼此鼓勵，希望【誰】都不要輕言放棄。」這句話中一共出現了幾個「代詞」？',
+        options: [
+          '3 個（大家、這裡、誰）',
+          '1 個（誰）',
+          '2 個（大家、誰）',
+          '4 個（大家、這裡、彼此、誰）'
+        ],
+        answer: 0,
+        spiritId: 'pronoun',
+        explain: '「大家」（人稱代詞，代替眾人）、「這裡」（指示代詞，代替處所）、「誰」（疑問代詞，泛指任何人），這三個都是代詞小演員！（註：句中「彼此」修飾動詞「鼓勵」，作副詞用，故選 3 個最精準！）'
+      },
+      {
+        topic: '第 10 / 10 題・數量詞計算機',
+        question: '下列哪一個選項「」內的詞語，是由「數詞＋動量詞」構成，用來計算動作次數的數量詞？',
+        options: [
+          '這部感人的電影，他足足看了「三遍」。',
+          '書架上整齊地擺放著「五本」字典。',
+          '天邊突然飄來「一朵」潔白的雲。',
+          '桌上還有「半杯」沒喝完的果汁。'
+        ],
+        answer: 0,
+        spiritId: 'numeral_measure',
+        explain: '「遍」用來計算「看」這個動作的次數，屬於動量詞；而「本、朵、杯」都是計算事物單位的物量詞喔！'
+      }
+    ];
+
+    // ================= 狀態變數 =================
+    let currentFilter = 'all';
+    let currentSentenceIdx = 0;
+    let activeTokenIdx = 0;
+
+    // 測驗狀態
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizCorrectCount = 0;
+    let quizAnswered = false;
+    let wrongRecords = [];
+
+    // ================= 初始化 =================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCharacterCards('all');
+      initSentenceAnalyzer();
+      initQuiz();
+    });
+
+    /**
+     * 切換三大頂部導覽分頁
+     */
+    function switchTab(tabName) {
+      const tabs = ['encyclopedia', 'analyzer', 'quiz'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('bg-apricot', 'text-white', 'shadow');
+          btn.classList.remove('text-cocoaLight');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('bg-apricot', 'text-white', 'shadow');
+          btn.classList.add('text-cocoaLight');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 模組一：篩選實詞／虛詞並渲染角色卡片
+     */
+    function filterCharacters(category) {
+      currentFilter = category;
+      ['all', 'substantive', 'function'].forEach(key => {
+        const btn = document.getElementById(`filter-${key}`);
+        if (key === category) {
+          btn.className = 'filter-btn px-4 py-2 rounded-xl font-round font-bold text-sm bg-cocoa text-white shadow-sm transition';
+        } else {
+          btn.className = 'filter-btn px-4 py-2 rounded-xl font-round font-bold text-sm text-cocoaLight hover:bg-creamSoft transition';
+        }
+      });
+      renderCharacterCards(category);
+    }
+
+    function renderCharacterCards(category) {
+      const grid = document.getElementById('characterGrid');
+      grid.innerHTML = '';
+
+      const filtered = category === 'all'
+        ? POS_CHARACTERS
+        : POS_CHARACTERS.filter(c => c.category === category);
+
+      filtered.forEach(char => {
+        const card = document.createElement('div');
+        card.className = `cozy-card cozy-card-hover rounded-3xl p-5 flex flex-col justify-between cursor-pointer relative overflow-hidden`;
+        card.onclick = () => openCharacterModal(char.id);
+
+        const catBadgeStyle = char.category === 'substantive'
+          ? 'bg-apricotLight text-orange-800'
+          : 'bg-mintLight text-teal-800';
+
+        card.innerHTML = `
+          <div>
+            <!-- 頂部標籤列 -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${catBadgeStyle}">
+                ${char.categoryLabel}
+              </span>
+              <span class="text-xs font-round font-bold ${char.themeText}">
+                ${char.nickname}
+              </span>
+            </div>
+
+            <!-- 精靈 SVG 插畫頭像 -->
+            <div class="w-28 h-28 mx-auto my-2 rounded-3xl ${char.themeBg} p-2 border-2 ${char.themeBorder} shadow-inner">
+              ${char.svg}
+            </div>
+
+            <!-- 詞性名稱與口頭禪 -->
+            <div class="text-center mt-3">
+              <h3 class="font-round font-black text-2xl text-cocoa">${char.name}</h3>
+              <p class="text-xs text-cocoaLight italic mt-1 line-clamp-2 px-1">
+                ${char.motto}
+              </p>
+            </div>
+          </div>
+
+          <!-- 底部例句預覽與按鈕 -->
+          <div class="mt-4 pt-3 border-t border-[#F3EAE0]">
+            <div class="text-xs text-cocoaLight bg-creamSoft rounded-xl p-2.5 mb-3 leading-relaxed">
+              ${highlightExample(char.examples[0].sentence, char.badgeColor)}
+            </div>
+            <div class="w-full py-2 rounded-xl text-center font-round font-bold text-xs text-white shadow-sm transition" style="background-color: ${char.badgeColor}">
+              查看精靈檔案與秘訣 ➔
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * 將例句中的【目標詞】轉換為彩色高亮標籤
+     */
+    function highlightExample(text, colorHex) {
+      return text.replace(/【(.*?)】/g, (_, word) => {
+        return `<span class="inline-block px-1.5 py-0.2 mx-0.5 rounded-md font-bold text-white shadow-xs" style="background-color: ${colorHex}">${word}</span>`;
+      });
+    }
+
+    /**
+     * 開啟角色詳細檔案卡 Modal
+     */
+    function openCharacterModal(charId) {
+      const char = POS_CHARACTERS.find(c => c.id === charId);
+      if (!char) return;
+
+      const modal = document.getElementById('characterModal');
+      const body = document.getElementById('modalCardBody');
+
+      const examplesHtml = char.examples.map(ex => `
+        <div class="bg-creamSoft rounded-2xl p-3.5 border border-[#EFE3D3]">
+          <div class="text-sm sm:text-base font-medium text-cocoa leading-relaxed">
+            ${highlightExample(ex.sentence, char.badgeColor)}
+          </div>
+          <div class="text-xs text-cocoaLight mt-1">💡 情境說明：${ex.note}</div>
+        </div>
+      `).join('');
+
+      body.innerHTML = `
+        <button onclick="closeCharacterModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-creamSoft hover:bg-apricot hover:text-white flex items-center justify-center font-bold text-cocoa transition">
+          ✕
+        </button>
+
+        <div class="flex flex-col sm:flex-row items-center gap-5 pb-5 border-b border-[#F3EAE0]">
+          <div class="w-28 h-28 flex-shrink-0 rounded-3xl ${char.themeBg} p-2 border-2 ${char.themeBorder} shadow-md">
+            ${char.svg}
+          </div>
+          <div class="text-center sm:text-left">
+            <div class="inline-flex items-center gap-2 mb-1.5">
+              <span class="px-3 py-0.5 rounded-full text-xs font-bold text-white" style="background-color: ${char.badgeColor}">
+                ${char.categoryLabel}
+              </span>
+              <span class="font-round font-bold text-sm ${char.themeText}">${char.nickname}</span>
+            </div>
+            <h2 class="font-round font-black text-3xl text-cocoa">${char.name}</h2>
+            <p class="text-sm font-bold text-cocoaLight mt-1">${char.motto}</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 mt-5 text-left">
+          <div>
+            <h4 class="font-round font-bold text-sm text-cocoa mb-1 flex items-center gap-1.5">
+              <span>🧸</span><span>角色身世與性格</span>
+            </h4>
+            <p class="text-sm text-cocoaLight leading-relaxed">${char.personality}</p>
+          </div>
+
+          <div>
+            <h4 class="font-round font-bold text-sm text-cocoa mb-1 flex items-center gap-1.5">
+              <span>⚡</span><span>核心文法絕招</span>
+            </h4>
+            <p class="text-sm text-cocoaLight leading-relaxed">${char.grammarPower}</p>
+          </div>
+
+          <div>
+            <h4 class="font-round font-bold text-sm text-cocoa mb-2 flex items-center gap-1.5">
+              <span>📖</span><span>國中常見例句示範</span>
+            </h4>
+            <div class="space-y-2.5">${examplesHtml}</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-sunflowerLight/70 border border-sunflower">
+            <p class="text-xs sm:text-sm font-bold text-amber-900 leading-relaxed">
+              ${char.examTip}
+            </p>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCharacterModal() {
+      const modal = document.getElementById('characterModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'characterModal') {
+        closeCharacterModal();
+      }
+    }
+
+    /**
+     * 模組二：初始化與渲染句子解剖室
+     */
+    function initSentenceAnalyzer() {
+      const selector = document.getElementById('sentenceSelector');
+      selector.innerHTML = '';
+
+      SENTENCE_EXAMPLES.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `sent-btn-${idx}`;
+        btn.className = 'px-3 py-1.5 rounded-xl font-round font-bold text-xs transition border';
+        btn.textContent = `例句 ${idx + 1}`;
+        btn.onclick = () => selectSentence(idx);
+        selector.appendChild(btn);
+      });
+
+      selectSentence(0);
+    }
+
+    function selectSentence(idx) {
+      currentSentenceIdx = idx;
+      activeTokenIdx = 0;
+
+      SENTENCE_EXAMPLES.forEach((_, i) => {
+        const btn = document.getElementById(`sent-btn-${i}`);
+        if (i === idx) {
+          btn.className = 'px-3.5 py-1.5 rounded-xl font-round font-bold text-xs transition bg-skySoft text-white border-skySoft shadow-sm';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-xl font-round font-bold text-xs transition bg-creamSoft text-cocoaLight border-[#EADBC8] hover:border-skySoft';
+        }
+      });
+
+      renderSentenceTokens();
+      renderTokenDetail(0);
+    }
+
+    function renderSentenceTokens() {
+      const data = SENTENCE_EXAMPLES[currentSentenceIdx];
+      document.getElementById('sentenceBadge').textContent = data.badge;
+      document.getElementById('sentenceSource').textContent = `${data.title}（${data.source}）`;
+      document.getElementById('sentenceStructureSummary').textContent = data.summary;
+
+      const box = document.getElementById('sentenceTokensBox');
+      const ribbon = document.getElementById('structureRibbon');
+      box.innerHTML = '';
+      ribbon.innerHTML = '';
+
+      data.tokens.forEach((token, idx) => {
+        const char = POS_CHARACTERS.find(c => c.id === token.posId);
+        const isActive = idx === activeTokenIdx;
+
+        // 可點擊詞語色塊
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `word-chip px-4 py-3 rounded-2xl flex flex-col items-center gap-1 cursor-pointer shadow-sm ${
+          isActive ? 'active' : ''
+        }`;
+        chip.style.backgroundColor = char.badgeColor;
+        chip.style.color = '#FFFFFF';
+        chip.onclick = () => {
+          activeTokenIdx = idx;
+          renderSentenceTokens();
+          renderTokenDetail(idx);
+        };
+
+        chip.innerHTML = `
+          <span class="font-round font-black text-xl sm:text-2xl tracking-wider">${token.text}</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/25 text-white">
+            ${char.name}
+          </span>
+        `;
+        box.appendChild(chip);
+
+        // 結構色帶區段
+        const seg = document.createElement('div');
+        seg.style.width = `${100 / data.tokens.length}%`;
+        seg.style.backgroundColor = char.badgeColor;
+        seg.className = `h-full transition-opacity cursor-pointer ${isActive ? 'opacity-100 ring-2 ring-cocoa z-10' : 'opacity-65 hover:opacity-95'}`;
+        seg.title = `${token.text}（${char.name}）`;
+        seg.onclick = () => {
+          activeTokenIdx = idx;
+          renderSentenceTokens();
+          renderTokenDetail(idx);
+        };
+        ribbon.appendChild(seg);
+      });
+    }
+
+    function renderTokenDetail(tokenIdx) {
+      const data = SENTENCE_EXAMPLES[currentSentenceIdx];
+      const token = data.tokens[tokenIdx];
+      const char = POS_CHARACTERS.find(c => c.id === token.posId);
+      const card = document.getElementById('analyzerDetailCard');
+
+      card.classList.remove('animate-pop-in');
+      void card.offsetWidth;
+      card.classList.add('animate-pop-in');
+
+      card.innerHTML = `
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <!-- 左側小精靈插畫 -->
+          <div class="w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0 rounded-3xl ${char.themeBg} p-2.5 border-2 ${char.themeBorder} shadow-md animate-float">
+            ${char.svg}
+          </div>
+
+          <!-- 右側解說內容 -->
+          <div class="flex-grow text-center md:text-left">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold text-white" style="background-color: ${char.badgeColor}">
+                ${char.categoryLabel}・${char.name}
+              </span>
+              <span class="font-round font-bold text-sm ${char.themeText}">
+                ${char.nickname} 現身解說！
+              </span>
+            </div>
+
+            <h3 class="font-round font-black text-2xl sm:text-3xl text-cocoa mb-2">
+              「<span style="color: ${char.badgeColor}">${token.text}</span>」為什麼是${char.name}？
+            </h3>
+
+            <p class="text-sm sm:text-base text-cocoa leading-relaxed bg-white/90 p-4 rounded-2xl border border-[#EFE3D3] shadow-xs">
+              ${token.reason}
+            </p>
+
+            <div class="mt-3 flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs text-cocoaLight">
+              <span>💬 口頭禪：${char.motto}</span>
+              <button onclick="openCharacterModal('${char.id}')" class="font-bold underline hover:text-apricot">
+                查看「${char.name}」完整檔案 ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * 模組三：10 題互動闖關測驗邏輯
+     */
+    function initQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      quizCorrectCount = 0;
+      quizAnswered = false;
+      wrongRecords = [];
+
+      document.getElementById('quizResultContainer').classList.add('hidden');
+      document.getElementById('quizPlayContainer').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = QUIZ_QUESTIONS[quizIdx];
+      quizAnswered = false;
+
+      document.getElementById('quizTopicBadge').textContent = q.topic;
+      document.getElementById('quizScoreText').textContent = quizScore;
+      document.getElementById('quizProgressBar').style.width = `${((quizIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+
+      const qBox = document.getElementById('quizQuestionBox');
+      qBox.classList.remove('animate-pop-in');
+      void qBox.offsetWidth;
+      qBox.classList.add('animate-pop-in');
+
+      document.getElementById('quizQuestionText').textContent = q.question;
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+
+      const optBox = document.getElementById('quizOptionsBox');
+      optBox.innerHTML = '';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `quiz-opt-${idx}`;
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-[#EFE3D3] bg-white hover:border-apricot hover:bg-creamSoft transition flex items-center gap-3 shadow-xs cursor-pointer';
+        btn.onclick = () => submitQuizAnswer(idx);
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-creamSoft text-cocoa font-round font-black text-sm flex items-center justify-center flex-shrink-0 border border-[#E6D6C3]">
+            ${labels[idx]}
+          </span>
+          <span class="font-bold text-sm sm:text-base text-cocoa">${optText}</span>
+        `;
+        optBox.appendChild(btn);
+      });
+    }
+
+    function submitQuizAnswer(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = QUIZ_QUESTIONS[quizIdx];
+      const isCorrect = selectedIdx === q.answer;
+      const spirit = POS_CHARACTERS.find(c => c.id === q.spiritId);
+
+      // 標示選項正確與錯誤樣式
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        btn.classList.remove('hover:border-apricot', 'hover:bg-creamSoft', 'cursor-pointer');
+        if (idx === q.answer) {
+          btn.classList.add('border-mint', 'bg-mintLight/60');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('border-rose-400', 'bg-rose-50');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const fbBox = document.getElementById('quizFeedbackBox');
+      const fbTitle = document.getElementById('feedbackTitle');
+      document.getElementById('feedbackAvatar').innerHTML = spirit.svg;
+      document.getElementById('feedbackExplain').textContent = q.explain;
+
+      if (isCorrect) {
+        quizScore += 10;
+        quizCorrectCount++;
+        document.getElementById('quizScoreText').textContent = quizScore;
+        fbBox.className = 'mt-6 p-5 rounded-2xl border-2 border-mint bg-mintLight/40 animate-pop-in';
+        fbTitle.textContent = `🎉 答對囉！${spirit.nickname}（${spirit.name}）為你喝采！`;
+        fbTitle.className = 'font-round font-black text-lg mb-1 text-teal-800';
+        triggerConfetti();
+      } else {
+        fbBox.className = 'mt-6 p-5 rounded-2xl border-2 border-apricot bg-apricotLight/45 animate-pop-in';
+        fbTitle.textContent = `💡 差一點點！聽聽${spirit.nickname}（${spirit.name}）的小提示：`;
+        fbTitle.className = 'font-round font-black text-lg mb-1 text-orange-800';
+        wrongRecords.push({
+          question: q.question,
+          yourAnswer: q.options[selectedIdx],
+          correctAnswer: q.options[q.answer],
+          explain: q.explain
+        });
+      }
+
+      document.getElementById('nextQuestionBtn').innerHTML = quizIdx === QUIZ_QUESTIONS.length - 1
+        ? '<span>領取詞性大師證書</span><span>🏆</span>'
+        : '<span>下一題挑戰</span><span>➔</span>';
+
+      fbBox.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (quizIdx < QUIZ_QUESTIONS.length - 1) {
+        quizIdx++;
+        renderQuizQuestion();
+      } else {
+        showQuizCertificate();
+      }
+    }
+
+    function showQuizCertificate() {
+      document.getElementById('quizPlayContainer').classList.add('hidden');
+      document.getElementById('quizResultContainer').classList.remove('hidden');
+
+      document.getElementById('certScore').textContent = `${quizScore} 分`;
+      document.getElementById('certCorrectCount').textContent = `${quizCorrectCount} / ${QUIZ_QUESTIONS.length}`;
+
+      let rank = '詞性見習小精靈';
+      let grade = 'B 級';
+      let sub = '再多跟小精靈們聊聊天，你一定能成為文法高手！';
+
+      if (quizScore === 100) {
+        rank = '傳說級・詞性大魔導士';
+        grade = 'SSS 級';
+        sub = '太神啦！11 位實詞與虛詞小精靈全都對你佩服得五體投地！';
+        triggerConfetti();
+      } else if (quizScore >= 80) {
+        rank = '精靈村・金牌文法大師';
+        grade = 'S 級';
+        sub = '表現非常亮眼！國中會考的詞性題型已經難不倒你囉！';
+        triggerConfetti();
+      } else if (quizScore >= 60) {
+        rank = '進階版・詞性小達人';
+        grade = 'A 級';
+        sub = '基礎很穩固喔！把下面幾題錯題小筆記看完就無敵啦！';
+      }
+
+      document.getElementById('certRankTitle').textContent = rank;
+      document.getElementById('certGrade').textContent = grade;
+      document.getElementById('certSubtitle').textContent = sub;
+
+      const wrongSec = document.getElementById('wrongReviewSection');
+      const wrongList = document.getElementById('wrongReviewList');
+      if (wrongRecords.length > 0) {
+        wrongSec.classList.remove('hidden');
+        wrongList.innerHTML = wrongRecords.map((item, i) => `
+          <div class="p-3.5 rounded-xl bg-creamSoft border border-[#EFE3D3] text-xs sm:text-sm">
+            <div class="font-bold text-cocoa mb-1">${i + 1}. ${item.question}</div>
+            <div class="text-rose-600">你的選擇：${item.yourAnswer}</div>
+            <div class="text-teal-700 font-bold">正確答案：${item.correctAnswer}</div>
+            <div class="text-cocoaLight mt-1">${item.explain}</div>
+          </div>
+        `).join('');
+      } else {
+        wrongSec.classList.add('hidden');
+      }
+    }
+
+    function restartQuiz() {
+      initQuiz();
+    }
+
+    /**
+     * 答對時的溫馨彩色紙花慶祝特效
+     */
+    function triggerConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#FF8A5B', '#4ECDC4', '#FFD166', '#A78BFA', '#60A5FA', '#F472B6'];
+      const pieces = Array.from({ length: 55 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 260,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 12,
+        vy: Math.random() * -11 - 4,
+        size: Math.random() * 7 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.42; // 重力
+          p.rot += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 75) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
